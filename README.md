@@ -1,2 +1,2 @@
 伺服器計畫：）
-![]([https://example.com/image.jpg](https://www.amazon.com/Ann-Kassim-Face-Meme-Generator/dp/B01JEJ5JD0))
+![](https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQT7SfYCBMM2Yq8pUgy41Jatsgy8sIzfwVGBl_PERvZOfZPSuddsuITvRE&s=10)
