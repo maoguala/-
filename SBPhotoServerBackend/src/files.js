@@ -26,15 +26,12 @@ const fileRouter = express.Router({ mergeParams: true });
 thumbnailRouter.use(requireAuth, resolveDrive);
 fileRouter.use(requireAuth, resolveDrive);
 
-// ===== 取得縮圖 (改用 query path) =====
-thumbnailRouter.get('/', async (req, res) => {
+// ===== 取得縮圖 =====
+thumbnailRouter.get('/:p(.*)', async (req, res) => {
   try {
-    const relPath = req.query.path;
-    if (!relPath) return res.status(400).send('path is required');
-
+    const relPath = req.params.p;
     const originalPath = safeResolve(req.driveRoot, relPath);
-    // 縮圖快取檔案強制使用 .jpg 副檔名
-    const thumbnailPath = safeResolve(thumbnailRootFor(req.drive.id), relPath + '.jpg');
+    const thumbnailPath = safeResolve(thumbnailRootFor(req.drive.id), relPath);
 
     if (!fs.existsSync(originalPath)) {
       return res.status(404).json({ success: false, error_code: 'NOT_FOUND', message: '找不到這個檔案' });
@@ -45,30 +42,30 @@ thumbnailRouter.get('/', async (req, res) => {
       await generateThumbnail(originalPath, thumbnailPath, fileType);
     }
 
-    res.sendFile(thumbnailPath, (err) => {
-      if (err) console.error(`[縮圖傳送失敗] ${thumbnailPath}:`, err.message);
-    });
+    res.sendFile(thumbnailPath);
   } catch (e) {
+    if (e.message === 'INVALID_PATH') {
+      return res.status(400).json({ success: false, error_code: 'INVALID_PATH', message: '路徑不合法' });
+    }
     res.status(500).json({ success: false, message: '取得縮圖失敗: ' + e.message });
   }
 });
 
-// ===== 取得原始檔 (改用 query path) =====
-fileRouter.get('/', (req, res) => {
+// ===== 取得原始檔 =====
+fileRouter.get('/:p(.*)', (req, res) => {
   try {
-    const relPath = req.query.path;
-    if (!relPath) return res.status(400).send('path is required');
-
+    const relPath = req.params.p;
     const originalPath = safeResolve(req.driveRoot, relPath);
 
     if (!fs.existsSync(originalPath)) {
       return res.status(404).json({ success: false, error_code: 'NOT_FOUND', message: '找不到這個檔案' });
     }
 
-    res.sendFile(originalPath, (err) => {
-      if (err) console.error(`[檔案傳送失敗] ${originalPath}:`, err.message);
-    });
+    res.sendFile(originalPath);
   } catch (e) {
+    if (e.message === 'INVALID_PATH') {
+      return res.status(400).json({ success: false, error_code: 'INVALID_PATH', message: '路徑不合法' });
+    }
     res.status(500).json({ success: false, message: '取得檔案失敗: ' + e.message });
   }
 });

@@ -8,12 +8,12 @@
 const DRIVES = {
   d_media: {
     id: 'd_media',
-    name: 'Photo Disk 01',
+    name: '監控D1',
     path: 'D:/MediaShare'
   },
   e_photo: {
     id: 'e_photo',
-    name: 'Photo Disk 02',
+    name: 'Photo_Disk',
     path: 'E:/MediaShare_'
   },
   m_misc: {

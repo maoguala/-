@@ -28,33 +28,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// 1. 加入連線記錄器 (增強版: 顯示狀態碼與耗時)
-app.use((req, res, next) => {
-  const start = Date.now();
-  const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
-  const displayIp = ip.replace(/^.*:/, '');
-
-  res.on('finish', () => {
-    const duration = Date.now() - start;
-    const status = res.statusCode;
-    const emoji = status >= 400 ? '❌' : '🟢';
-    console.log(`[${new Date().toLocaleTimeString()}] ${emoji} ${displayIp} - ${req.method} ${req.url} - ${status} (${duration}ms)`);
-  });
-  next();
-});
-
-// 2. 設定首頁內容 (讓你看到這個就不會覺得是錯誤了)
-app.get('/', (req, res) => {
-  res.send(`
-    <div style="text-align:center; padding-top:50px; font-family: sans-serif;">
-      <h1 style="color: #2e7d32;">✅ SB照片伺服器後端已啟動</h1>
-      <p>伺服器運作正常！請在手機 App 輸入此位址連線。</p>
-      <p>健康檢查網址：<a href="/api/health">/api/health</a></p>
-    </div>
-  `);
-});
-
-app.use('/api', authRouter);
+app.use('/api/login', authRouter);
 
 // ===== 取得硬碟區域列表(v3新增) =====
 app.get('/api/drives', requireAuth, (req, res) => {
