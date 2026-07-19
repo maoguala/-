@@ -36,20 +36,13 @@ async function generateThumbnail(originalPath, thumbnailPath, fileType) {
   }
 
   if (fileType === 'video') {
-    // 影片縮圖:擷取第3秒的畫面 (避免開頭黑屏)
+    // 影片縮圖:擷取第1秒的畫面
     await new Promise((resolve, reject) => {
       ffmpeg(originalPath)
-        .on('end', () => {
-          // 檢查檔案是否真的產生了 (有些情況ffmpeg沒報錯但沒存檔)
-          if (fs.existsSync(thumbnailPath)) resolve();
-          else reject(new Error('FFmpeg finished but thumbnail not found'));
-        })
-        .on('error', (err) => {
-          console.error(`[FFmpeg 錯誤] ${originalPath}:`, err.message);
-          reject(err);
-        })
+        .on('end', resolve)
+        .on('error', reject)
         .screenshots({
-          timestamps: ['3'],
+          timestamps: ['1'],
           filename: path.basename(thumbnailPath),
           folder: thumbnailDir,
           size: '320x?'

@@ -37,11 +37,6 @@ router.post('/login', (req, res) => {
   const passwordMatches = user ? bcrypt.compareSync(password, user.password_hash) : false;
 
   if (!user || !passwordMatches) {
-    if (!user) {
-      console.log(`[${new Date().toLocaleTimeString()}] 登入失敗: 找不到使用者 "${username}"`);
-    } else {
-      console.log(`[${new Date().toLocaleTimeString()}] 登入失敗: 使用者 "${username}" 密碼錯誤`);
-    }
     recordLoginFailure(username);
     return res.status(401).json({ success: false, message: '帳號或密碼錯誤' });
   }
@@ -88,7 +83,6 @@ function requireAuth(req, res, next) {
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
 
   if (!token) {
-    console.log(`[${new Date().toLocaleTimeString()}] ❌ 拒絕請求: 缺少 Authorization Header`);
     return res.status(401).json({ success: false, error_code: 'UNAUTHORIZED', message: '請先登入' });
   }
 
@@ -97,7 +91,6 @@ function requireAuth(req, res, next) {
     req.user = payload; // 之後的路由可以用 req.user.displayName 等資訊
     next();
   } catch (e) {
-    console.log(`[${new Date().toLocaleTimeString()}] ❌ 拒絕請求: Token 無效或過期 (${e.message})`);
     return res.status(401).json({ success: false, error_code: 'UNAUTHORIZED', message: 'token無效或已過期,請重新登入' });
   }
 }
